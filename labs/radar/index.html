@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Atmora · Coastal radar comparison</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <style>
+    body { margin: 0 auto; max-width: 76rem; padding: 1rem; font: 1rem/1.5 system-ui, sans-serif; color: #172a35; background: #f4f7f8; }
+    h1 { margin: .25rem 0 1rem; font-size: clamp(1.5rem, 4vw, 2rem); }
+    .controls, .legend { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; }
+    input, select, button { font: inherit; max-width: 100%; }
+    #map { height: clamp(22rem, 60vh, 46rem); background: #dde6e8; }
+    .leaflet-image-layer { image-rendering: pixelated; }
+    .legend { padding: .5rem 0; font-size: .9rem; }
+    .legend[hidden] { display: none; }
+    .legend i { display: inline-block; width: .9em; height: .9em; margin-right: .25em; border: 1px solid #53656e; background: var(--swatch); }
+    #frames { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: .5rem; padding: 0; list-style: none; }
+    #frames li { padding: .5rem .75rem; background: white; border: 1px solid #ccd9de; }
+    #frames label { display: block; font-weight: 600; }
+    #inspection { min-height: 1.5em; overflow-wrap: anywhere; }
+  </style>
+  <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/geotiff@2.1.3/dist-browser/geotiff.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/proj4@2.12.1/dist/proj4.js"></script>
+  <script defer src="../../src/js/radarService.js"></script>
+  <script defer src="radar-lab.js"></script>
+</head>
+<body>
+  <a href="../../index.html">← Atmora</a>
+  <h1>Coastal radar comparison</h1>
+  <div class="controls">
+    <label>Target time (UTC, optional) <input id="target" type="datetime-local" step="60"></label>
+    <button id="latest" type="button">Load comparison</button>
+    <label>Open an OPERA GeoTIFF <input id="file" type="file" accept=".tif,.tiff"></label>
+  </div>
+  <ul id="frames">
+    <li><label><input type="radio" name="product" value="RATE"> NIMBUS rain rate</label><span id="frame-RATE">Waiting for a frame</span></li>
+    <li><label><input type="radio" name="product" value="DBZH" checked> CIRRUS reflectivity</label><span id="frame-DBZH">Waiting for a frame</span></li>
+    <li><label><input type="radio" name="product" value="IPMA"> IPMA radar</label><span id="frame-IPMA">Waiting for a frame</span></li>
+  </ul>
+  <div class="controls">
+    <label id="controls-DBZH">CIRRUS threshold
+      <select id="threshold-DBZH">
+        <option value="-Infinity">All echoes</option><option value="5">5 dBZ</option>
+        <option value="15" selected>15 dBZ</option><option value="25">25 dBZ</option>
+      </select></label>
+    <label id="controls-RATE" hidden>NIMBUS threshold
+      <select id="threshold-RATE">
+        <option value="-Infinity">All rates</option><option value=".05">0.05 mm/h</option>
+        <option value=".1" selected>0.1 mm/h</option><option value=".25">0.25 mm/h</option>
+        <option value=".5">0.5 mm/h</option>
+      </select></label>
+    <label id="controls-IPMA" hidden><input id="ipma-filter" type="checkbox" checked> Atmora IPMA filter</label>
+    <label id="weak-control"><input id="weak" type="checkbox"> Show values below threshold in gold</label>
+    <label id="coverage-control"><input id="coverage" type="checkbox"> Show coverage gaps</label>
+    <label>Overlay opacity <input id="opacity" type="range" min="0" max="1" step=".05" value=".65"></label>
+  </div>
+  <p id="status" role="status">Leave the target blank to compare around the newest NIMBUS frame.</p>
+  <div id="map" aria-label="Radar and coastline reference map"></div>
+  <div id="legend" class="legend" aria-label="Radar pixel states">
+    <span><i style="--swatch:#1a93ad"></i>Visible echo (stronger echoes shift toward orange)</span>
+    <span><i style="--swatch:#e6c45e"></i>Below threshold (optional)</span>
+    <span><i style="--swatch:transparent"></i>Undetect</span>
+    <span><i style="--swatch:#5c476e"></i>No data (optional)</span>
+    <span><i style="--swatch:#b7c3ca"></i>Outside source grid (optional)</span>
+  </div>
+  <p id="inspection" role="status">Select a coastal marker or tap the map to inspect a source pixel.</p>
+  <p id="registration"></p>
+  <p>Sources <a href="https://www.ipma.pt/">IPMA</a> and <a href="https://eumetnet.github.io/openradardata-documentation/1-ORD-API-overview/">EUMETNET OPERA</a> (CIRRUS by Météo-France and NIMBUS by GeoSphere Austria, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). OPERA grids are reprojected to Web Mercator.</p>
+  <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+    <filter id="radar-threshold-05" color-interpolation-filters="sRGB">
+      <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  1 1 0 0 0"/>
+      <feComponentTransfer><feFuncA type="discrete" tableValues="0 1"/></feComponentTransfer>
+    </filter>
+  </svg>
+</body>
+</html>

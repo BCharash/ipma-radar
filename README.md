@@ -252,6 +252,10 @@ mocked weather and startup GPS, including cloud tiers, rain/snow, visibility,
 freshness, request cancellation and reduced motion.
 
 
+## Atmora coastal radar lab
+
+For the radar comparison, open [the coastal radar lab](labs/radar/index.html) with Live Server. It compares CIRRUS, NIMBUS and IPMA at nearby observation times. See [the radar handoff](docs/Praias_de_Portugal_Radar_Nowcasting_Handoff_v1_5.md#atmora-coastal-radar-lab--11-december-2026) for the dry-weather result, feed freshness measurements and pending wet-weather checks.
+
 ## Atmora cloud lab
 
 Open [`labs/clouds/index.html`](labs/clouds/index.html) with Live Server to compare

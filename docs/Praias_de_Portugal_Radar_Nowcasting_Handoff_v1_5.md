@@ -158,3 +158,29 @@ Compare the current IPMA view and both numerical products on a dry coastal day w
 Bring the map into Praias once the numerical layer reads clearly on those cases, aligns with the coast and plays smoothly on the phone. The proposed entry point is a **Map** button near the top of the Dashboard or within Live Sky. Open centered on the selected beach with **Clouds** and **Radar**, an observation timestamp and basic playback. Keep product and threshold controls in standalone Atmora. The observed radar map can ship independently of a forecast layer.
 
 The first Atmora review can proceed from this handoff. Reproducing the v1.5 motion baseline requires the **v1.5 prototype source** and the **Paris `opera-sequence.radar` binary**. The v1.3 diagnostic JSON is useful if decoding or coverage needs to be revisited.
+
+## Atmora coastal radar lab — 11 December 2026
+
+Open [the standalone lab](../labs/radar/index.html) with Live Server and select **Load comparison**. Switch between CIRRUS reflectivity, NIMBUS rain rate, and the rendered IPMA image on the same Leaflet map. With the target field blank, the lab matches around the newest available NIMBUS observation. To compare a particular event, enter a target in UTC from the last 24 hours. The lab selects the nearest available frame per feed within 15 minutes of the target and reports each observation time, age at load, and offset from the target.
+
+### Registration and dry-weather check
+
+- The lab reprojects the OPERA grids from LAEA to Web Mercator and outlines the original source cell on selection. For the tested CIRRUS frame, the four HDF5 reference corners agreed with the GeoTIFF grid to within one metre. The Cabo da Roca visual spot check passed. The marker centre fell inside the outlined cell near a corner, and the cell covered both land and sea.
+- During the dry high-pressure spell, the operator observed **inland clutter on IPMA**. CIRRUS and NIMBUS looked clear at the tested thresholds. All three frames were shown as 21 minutes old. This was one dry comparison. Coastal clutter and wet-weather detection remain open.
+- **Show values below threshold in gold** makes suppressed OPERA values visible, and **Show coverage gaps** displays the no-data and outside-grid masks. The offshore shape inspected in CIRRUS was no data on the inside and undetect on the outside. Undetect reports the product's detection state and does not establish that the sea surface was dry.
+
+### Independent feed freshness
+
+At **11:24:46 UTC on 11 December 2026**, each feed was checked for its newest independently available observation. OPERA statistics use the preceding 24 hours of GeoTIFF objects in the S3 inventory. The IPMA sample consists of 13 PNGs from 10:20 through 11:20 UTC. The lag column uses the server's `Last-Modified` timestamp minus observation time as a proxy for publication delay.
+
+| Feed | Newest observation (UTC) | Age at check | Median server timestamp lag | Sample |
+|---|---|---|---|---:|
+| CIRRUS | 11:20 | 4 min 46 sec | 4 min 45 sec | 288 |
+| IPMA | 11:20 | 4 min 46 sec | 3 min 2 sec | 13 |
+| NIMBUS | 11:00 | 24 min 46 sec | 12 min 3 sec | 95 |
+
+CIRRUS lag reached **15 min 14 sec at the 90th percentile**. The newest CIRRUS and IPMA observations were each 20 minutes fresher than the newest NIMBUS observation at the check. The lab's 21-minute age reading described the matched comparison set around NIMBUS's 11:00 frame. These measurements describe the sampled period. [OPERA data access](https://eumetnet.github.io/openradardata-documentation/1-ORD-API-overview/) · [IPMA 11:20 PNG](https://www.ipma.pt/resources.www/transf/radar/por/pcr-2026-12-11T1120.png)
+
+### Remaining checks
+
+Compare matched frames during confirmed light rain or drizzle and while a rain band moves ashore. Keep the thresholds fixed for the initial comparison and inspect any missing returns to distinguish below-threshold values, undetect and no data. Select the default product and threshold after the wet checks. Hosted-origin and iPhone performance measurements remain pending. The Atmora and Praias production radar layers are outside this lab.
